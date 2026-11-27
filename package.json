@@ -1,0 +1,35 @@
+{
+  "name": "codealpha-social-media-platform",
+  "version": "1.0.0",
+  "description": "CodeAlpha Task 2: Secure Mini Social Media Platform with Real-Time Live Chat (WhatsApp/Instagram DM style), Optimistic UI, RBAC, and Multi-Layer API Security",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "test": "node tests/run-tests.js",
+    "test:load": "node tests/load-test.js"
+  },
+  "keywords": [
+    "codealpha",
+    "social-media",
+    "express",
+    "sqlite",
+    "websocket",
+    "live-chat",
+    "jwt",
+    "security"
+  ],
+  "author": "CodeAlpha",
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "ws": "^8.18.0"
+  }
+}

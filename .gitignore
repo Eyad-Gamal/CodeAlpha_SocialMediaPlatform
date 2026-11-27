@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment Secrets (never commit real secrets)
+.env
+.env.local
+.env.production
+
+# Runtime SQLite Databases & Backups (auto-created & auto-seeded on first start)
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/backups/*.db
+
+# User Uploaded Media at runtime (keep seed assets in public/assets/seed)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+npm-debug.log*

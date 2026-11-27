@@ -1,0 +1,80 @@
+services:
+  # 1. Nginx Load Balancer (Horizontal Scaling + Gzip + WebSocket Proxy)
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app-1
+      - app-2
+    restart: unless-stopped
+
+  # 2. Stateless Application Replica #1
+  app-1:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - INSTANCE_ID=app-replica-1
+      - DATABASE_URL=postgresql://pulse_user:${POSTGRES_PASSWORD:-ChangeMeInProd}@pgbouncer:6432/pulse_social
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-ReplaceWithHighEntropySecretKeyInProduction}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:-ReplaceWithHighEntropyPepperInProduction}
+    depends_on:
+      - pgbouncer
+      - redis
+    restart: unless-stopped
+
+  # 3. Stateless Application Replica #2
+  app-2:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - INSTANCE_ID=app-replica-2
+      - DATABASE_URL=postgresql://pulse_user:${POSTGRES_PASSWORD:-ChangeMeInProd}@pgbouncer:6432/pulse_social
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-ReplaceWithHighEntropySecretKeyInProduction}
+      - PASSWORD_PEPPER=${PASSWORD_PEPPER:-ReplaceWithHighEntropyPepperInProduction}
+    depends_on:
+      - pgbouncer
+      - redis
+    restart: unless-stopped
+
+  # 4. PostgreSQL 16 Primary Database
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=pulse_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-ChangeMeInProd}
+      - POSTGRES_DB=pulse_social
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/postgres-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    restart: unless-stopped
+
+  # 5. PgBouncer Connection Pooler (Prevents connection exhaustion under high concurrency)
+  pgbouncer:
+    image: edoburu/pgbouncer:latest
+    environment:
+      - DATABASE_URL=postgres://pulse_user:${POSTGRES_PASSWORD:-ChangeMeInProd}@postgres:5432/pulse_social
+      - POOL_MODE=transaction
+      - MAX_CLIENT_CONN=2000
+      - DEFAULT_POOL_SIZE=40
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  # 6. Redis 7 (Cache-Aside, BullMQ Background Job Queues, & WebSocket Pub/Sub)
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
