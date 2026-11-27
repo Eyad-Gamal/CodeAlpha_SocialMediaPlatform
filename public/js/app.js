@@ -214,6 +214,10 @@
       if (state.route.name === 'messages' && state.activePartner && state.activePartner.id === msg.sender_id) {
         state.activeMessages.push(msg);
         renderThreadMessages();
+
+    document.getElementById('mobile-chat-back-btn')?.addEventListener('click', () => {
+      document.getElementById('messenger-frame')?.setAttribute('data-mobile-chat-open', 'false');
+    });
         apiRequest(`/messages/${msg.sender_id}/read`, { method: 'PUT' }).catch(() => {});
       } else {
         state.unreadMessages += 1;
@@ -1035,7 +1039,7 @@
           <span class="view-subtitle">· Live WebSocket Messenger</span>
         </div>
       </div>
-      <div class="messenger-frame">
+      <div class="messenger-frame" id="messenger-frame" data-mobile-chat-open="false">
         <div class="messenger-list-col">
           <div class="messenger-search-bar">
             <input type="search" id="conv-filter-input" placeholder="Search conversations..." autocomplete="off">
@@ -1057,12 +1061,13 @@
 
     await refreshConversationsList();
 
+    const isMobileScreen = window.innerWidth <= 740;
     if (initialPartnerParam) {
-      await openChatPartner(initialPartnerParam);
-    } else if (state.activePartner) {
-      await openChatPartner(state.activePartner.id);
-    } else if (state.conversations.length > 0) {
-      await openChatPartner(state.conversations[0].partner.id);
+      await openChatPartner(initialPartnerParam, true);
+    } else if (state.activePartner && !isMobileScreen) {
+      await openChatPartner(state.activePartner.id, false);
+    } else if (state.conversations.length > 0 && !isMobileScreen) {
+      await openChatPartner(state.conversations[0].partner.id, false);
     }
   }
 
@@ -1126,17 +1131,22 @@
       .join('');
 
     slot.querySelectorAll('[data-open-conv]').forEach((btn) => {
-      btn.addEventListener('click', () => openChatPartner(btn.dataset.openConv));
+      btn.addEventListener('click', () => openChatPartner(btn.dataset.openConv, true));
     });
   }
 
-  async function openChatPartner(partnerIdOrUsername) {
+  async function openChatPartner(partnerIdOrUsername, openMobilePane = true) {
     try {
       const res = await apiRequest(`/messages/${encodeURIComponent(partnerIdOrUsername)}`);
       state.activePartner = res.partner;
       state.activeMessages = res.messages || [];
       state.replyToMessage = null;
       state.chatMediaBase64 = null;
+
+      const frame = document.getElementById('messenger-frame');
+      if (frame && openMobilePane) {
+        frame.setAttribute('data-mobile-chat-open', 'true');
+      }
 
       renderConversationRows(document.getElementById('conv-filter-input')?.value || '');
       mountActiveThreadUI();
@@ -1153,19 +1163,24 @@
 
     slot.innerHTML = `
       <div class="thread-top-bar">
-        <a class="thread-partner-link" href="#/user/${escapeHtml(p.username)}">
-          ${avatarHtml(p, 'avatar-40')}
-          <div>
-            <div class="thread-partner-name">
-              <span>${escapeHtml(p.full_name)}</span>
-              ${p.is_online ? '<span class="status-dot"></span>' : ''}
+        <div style="display:flex;align-items:center;gap:8px;min-width:0">
+          <button type="button" class="back-btn mobile-chat-back-btn" id="mobile-chat-back-btn" title="Back to conversations">
+            ${ICONS.back}
+          </button>
+          <a class="thread-partner-link" href="#/user/${escapeHtml(p.username)}">
+            ${avatarHtml(p, 'avatar-40')}
+            <div style="min-width:0">
+              <div class="thread-partner-name">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(p.full_name)}</span>
+                ${p.is_online ? '<span class="status-dot"></span>' : ''}
+              </div>
+              <div class="thread-partner-status">
+                @${escapeHtml(p.username)} · ${p.is_online ? 'Active now' : `Last seen ${timeAgo(p.last_seen_at)}`}
+              </div>
             </div>
-            <div class="thread-partner-status">
-              @${escapeHtml(p.username)} · ${p.is_online ? 'Active now' : `Last seen ${timeAgo(p.last_seen_at)}`}
-            </div>
-          </div>
-        </a>
-        <a class="btn-outline" href="#/user/${escapeHtml(p.username)}">View profile</a>
+          </a>
+        </div>
+        <a class="btn-outline" href="#/user/${escapeHtml(p.username)}">Profile</a>
       </div>
 
       <div class="thread-messages-box" id="thread-messages-box"></div>
@@ -1198,6 +1213,10 @@
     `;
 
     renderThreadMessages();
+
+    document.getElementById('mobile-chat-back-btn')?.addEventListener('click', () => {
+      document.getElementById('messenger-frame')?.setAttribute('data-mobile-chat-open', 'false');
+    });
 
     const textInput = document.getElementById('thread-text-input');
     textInput.addEventListener('input', () => {
@@ -1259,6 +1278,10 @@
         document.getElementById('thread-reply-bar').hidden = true;
         state.activeMessages.push(res.message);
         renderThreadMessages();
+
+    document.getElementById('mobile-chat-back-btn')?.addEventListener('click', () => {
+      document.getElementById('messenger-frame')?.setAttribute('data-mobile-chat-open', 'false');
+    });
         refreshConversationsList();
       } catch (err) {
         toast(err.message || 'Failed to send message', 'error');
@@ -1360,6 +1383,10 @@
           const target = state.activeMessages.find((x) => x.id === btn.dataset.reactMsg);
           if (target) target.reactions = res.reactions;
           renderThreadMessages();
+
+    document.getElementById('mobile-chat-back-btn')?.addEventListener('click', () => {
+      document.getElementById('messenger-frame')?.setAttribute('data-mobile-chat-open', 'false');
+    });
         } catch (err) {
           toast(err.message, 'error');
         }
@@ -1392,6 +1419,10 @@
             target.media_url = '';
           }
           renderThreadMessages();
+
+    document.getElementById('mobile-chat-back-btn')?.addEventListener('click', () => {
+      document.getElementById('messenger-frame')?.setAttribute('data-mobile-chat-open', 'false');
+    });
         } catch (err) {
           toast(err.message, 'error');
         }
@@ -2015,6 +2046,24 @@
     const isWide = r === 'messages';
 
     return `
+      <div class="mobile-top-bar">
+        <a class="nav-logo" href="#/">
+          <span class="nav-logo-mark">${ICONS.pulse}</span>
+          <div>PULSE<span>//</span>SOCIAL</div>
+        </a>
+        <div class="mobile-top-actions">
+          <div class="accent-switcher" style="display:flex">
+            <button type="button" class="accent-dot-btn crimson ${state.accent === 'crimson' ? 'active' : ''}" data-set-accent="crimson" aria-label="Crimson"></button>
+            <button type="button" class="accent-dot-btn blue ${state.accent === 'blue' ? 'active' : ''}" data-set-accent="blue" aria-label="Blue"></button>
+          </div>
+          ${
+            me
+              ? `<button type="button" class="btn-primary" id="mobile-post-btn" style="padding:6px 12px;font-size:12.5px">+ Post</button>
+                 <button type="button" class="nav-logout" id="mobile-logout-btn" title="Sign out" style="padding:6px">${ICONS.logout}</button>`
+              : `<a class="btn-primary" href="#/auth" style="padding:6px 12px;font-size:12.5px">Sign in</a>`
+          }
+        </div>
+      </div>
       <div class="shell ${isWide ? 'shell-wide' : ''}">
         <nav class="shell-col-left">
           <div class="nav-top-row">
@@ -2031,7 +2080,6 @@
           <div class="nav-links-group">
             <a class="nav-item ${r === 'home' ? 'active' : ''}" href="#/">${ICONS.home}<span class="nav-label">Home</span></a>
             <a class="nav-item ${r === 'explore' ? 'active' : ''}" href="#/explore">${ICONS.explore}<span class="nav-label">Explore</span></a>
-            <a class="nav-item ${r === 'welcome' ? 'active' : ''}" href="#/welcome">${ICONS.pulse}<span class="nav-label">3D Landing</span></a>
             ${
               me
                 ? `<a class="nav-item ${r === 'messages' ? 'active' : ''}" href="#/messages">
@@ -2118,6 +2166,10 @@
 
         <div class="auth-panel">
           <div class="auth-card">
+            <div class="mobile-auth-brand">
+              <span class="nav-logo-mark">${ICONS.pulse}</span>
+              <div>PULSE<span>//</span>SOCIAL</div>
+            </div>
             <div class="auth-mode-tabs">
               <button type="button" class="auth-mode-tab ${authMode === 'login' ? 'active' : ''}" data-auth-tab="login">Sign In</button>
               <button type="button" class="auth-mode-tab ${authMode === 'register' ? 'active' : ''}" data-auth-tab="register">Create Account</button>
@@ -2356,7 +2408,9 @@
     });
 
     document.getElementById('logout-btn')?.addEventListener('click', logout);
+    document.getElementById('mobile-logout-btn')?.addEventListener('click', logout);
     document.getElementById('nav-post-btn')?.addEventListener('click', openComposerModal);
+    document.getElementById('mobile-post-btn')?.addEventListener('click', openComposerModal);
 
     if (state.route.name !== 'messages') {
       renderSidebar();

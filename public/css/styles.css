@@ -51,7 +51,7 @@
   --radius-xs: 7px;
 
   --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Syne', var(--font-body);
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -240,24 +240,28 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 12px 20px;
+  gap: 8px;
+  padding: 6px 10px 20px;
+  min-width: 0;
 }
 
 .nav-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   font-family: var(--font-display);
-  font-size: 18.5px;
+  font-size: 16.5px;
   font-weight: 800;
-  letter-spacing: 0.4px;
+  letter-spacing: -0.02em;
   color: var(--text);
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .nav-logo-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
@@ -265,6 +269,7 @@ svg {
   align-items: center;
   justify-content: center;
   color: var(--accent);
+  flex-shrink: 0;
 }
 
 .nav-logo span {
@@ -3099,5 +3104,470 @@ svg {
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(3.2);
+  }
+}
+
+
+/* ==========================================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVENESS (LANDING PAGE & MAIN APP)
+   ========================================================================== */
+
+/* Desktop defaults for mobile-only elements */
+.mobile-top-bar,
+.mobile-auth-brand,
+.mobile-chat-back-btn {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* --- 1. 3D Bilingual Landing Page Mobile Layout --- */
+  .lp-navbar-inner {
+    padding: 10px 14px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .lp-nav-links,
+  .lp-nav-controls .btn-outline {
+    display: none;
+  }
+
+  .lp-nav-controls {
+    gap: 6px;
+  }
+
+  .lp-lang-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .lp-nav-controls .btn-primary {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .lp-hero {
+    padding: 22px 16px 36px;
+    gap: 24px;
+  }
+
+  .lp-badge-pill {
+    font-size: 11px;
+    padding: 5px 11px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .lp-hero-title {
+    font-size: clamp(26px, 7.2vw, 34px);
+    line-height: 1.18;
+    letter-spacing: -0.5px;
+  }
+
+  .lp-hero-sub {
+    margin-top: 14px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .lp-hero-ctas {
+    margin-top: 20px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .lp-btn-hero {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 14.5px;
+    justify-content: center;
+  }
+
+  .lp-metrics-row {
+    margin-top: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 100%;
+  }
+
+  .lp-metric-box {
+    padding: 12px 13px;
+  }
+
+  .lp-metric-box strong {
+    font-size: 15.5px;
+  }
+
+  .lp-metric-box span {
+    font-size: 11.5px;
+  }
+
+  .lp-3d-stage {
+    height: 350px;
+    border-radius: 18px;
+  }
+
+  .lp-3d-mode-switcher {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    justify-content: center;
+  }
+
+  .lp-3d-modes {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    padding: 4px;
+  }
+
+  .lp-3d-mode-btn {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .lp-3d-hint,
+  .lp-hud-card.hud-bottom-right {
+    display: none;
+  }
+
+  .lp-hud-card.hud-bottom-left {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
+    padding: 9px 12px;
+  }
+
+  .lp-section {
+    padding: 36px 16px;
+  }
+
+  .lp-section-header {
+    margin-bottom: 26px;
+  }
+
+  .lp-section-title {
+    font-size: 23px;
+  }
+
+  .lp-section-desc {
+    font-size: 14px;
+  }
+
+  .lp-bento-grid {
+    gap: 14px;
+  }
+
+  .lp-bento-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .lp-bento-card h3 {
+    font-size: 17.5px;
+  }
+
+  .lp-bento-card p {
+    font-size: 13.5px;
+  }
+
+  .lp-sec-layers {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-sec-pill {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  .lp-avatars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .lp-avatar-card {
+    padding: 16px 12px;
+  }
+
+  .lp-compare-table {
+    min-width: 540px;
+    font-size: 12.5px;
+  }
+
+  .lp-compare-table th,
+  .lp-compare-table td {
+    padding: 11px 13px;
+  }
+
+  .lp-footer {
+    padding: 24px 16px 40px;
+    flex-direction: column;
+    text-align: center;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .lp-avatars-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- 2. Main Social Platform & Live Messenger Mobile Layout (<= 740px) --- */
+@media (max-width: 740px) {
+  .mobile-top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-glass);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .mobile-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shell,
+  .shell.shell-wide {
+    grid-template-columns: 1fr;
+    padding: 0;
+    height: auto;
+    min-height: calc(100vh - 54px);
+    overflow: visible;
+  }
+
+  .shell-col-center {
+    border: none;
+    padding-bottom: 78px;
+    min-height: calc(100vh - 54px);
+  }
+
+  .view-header {
+    top: 51px;
+    padding: 11px 14px;
+  }
+
+  .view-title {
+    font-size: 16.5px;
+  }
+
+  /* Fixed Bottom Tab Bar on Mobile */
+  .shell-col-left {
+    position: fixed;
+    bottom: 0;
+    top: auto;
+    left: 0;
+    right: 0;
+    height: 60px;
+    z-index: 70;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 6px;
+    background: rgba(15, 16, 19, 0.94);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-top-row,
+  .nav-post-btn,
+  .nav-user {
+    display: none !important;
+  }
+
+  .nav-links-group {
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-around;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .nav-item {
+    position: relative;
+    margin: 0;
+    width: auto;
+    flex: 1;
+    justify-content: center;
+    padding: 10px 6px;
+    border-radius: 10px;
+  }
+
+  .nav-item span.nav-label {
+    display: none;
+  }
+
+  .nav-item.active::before {
+    left: 28%;
+    right: 28%;
+    top: 0;
+    bottom: auto;
+    width: auto;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 18px);
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
+
+  /* Mobile Single-Pane WhatsApp / Instagram Messenger */
+  .shell.shell-wide {
+    height: calc(100dvh - 51px);
+    overflow: hidden;
+  }
+
+  .shell.shell-wide .shell-col-center {
+    height: calc(100dvh - 51px);
+    padding-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .shell.shell-wide .view-header {
+    position: static;
+  }
+
+  .messenger-frame {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .messenger-frame[data-mobile-chat-open="false"] .messenger-list-col {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    border-right: none;
+  }
+
+  .messenger-frame[data-mobile-chat-open="false"] .messenger-thread-col {
+    display: none;
+  }
+
+  .messenger-frame[data-mobile-chat-open="true"] .messenger-list-col {
+    display: none;
+  }
+
+  .messenger-frame[data-mobile-chat-open="true"] .messenger-thread-col {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobile-chat-back-btn {
+    display: inline-flex;
+  }
+
+  .thread-top-bar {
+    padding: 10px 12px;
+  }
+
+  .thread-messages-box {
+    padding: 14px 12px;
+  }
+
+  .msg-group {
+    max-width: 84%;
+  }
+
+  .msg-toolbar {
+    opacity: 1;
+  }
+
+  .thread-input-form {
+    padding: 10px 12px;
+  }
+
+  /* Mobile Feed, Composer, Profile & Auth Polish */
+  .composer,
+  .post-card {
+    padding: 14px 14px;
+    gap: 10px;
+  }
+
+  .post-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .profile-cover {
+    height: 135px;
+  }
+
+  .profile-head {
+    padding: 0 14px 16px;
+  }
+
+  .avatar-88 {
+    width: 74px;
+    height: 74px;
+    font-size: 24px;
+  }
+
+  .profile-avatar-row {
+    margin-top: -36px;
+  }
+
+  .profile-stats {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-section {
+    padding: 14px;
+  }
+
+  .admin-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .auth-panel {
+    padding: 20px 14px;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
+  }
+
+  .mobile-auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+
+  .mobile-auth-brand span {
+    color: var(--accent);
   }
 }

@@ -705,6 +705,9 @@
   }
 
   function init3DTiltCards(root) {
+    if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) {
+      return;
+    }
     root.querySelectorAll('[data-tilt-card]').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
@@ -778,6 +781,39 @@
         targetRotX = -ny * 0.4;
       }
     });
+
+    // Mobile Touch Support for 3D Stage rotation
+    stage.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchend',
+      () => {
+        isDragging = false;
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      'touchmove',
+      (e) => {
+        if (isDragging && e.touches.length === 1) {
+          const touch = e.touches[0];
+          targetRotY += (touch.clientX - lastX) * 0.012;
+          targetRotX += (touch.clientY - lastY) * 0.012;
+          lastX = touch.clientX;
+          lastY = touch.clientY;
+        }
+      },
+      { passive: true }
+    );
 
     // Build 3D Geometries
     // 1. Sculpted 3D Cyber-Avatar Head, Visor, Shoulders & Orbiting Social Ring
@@ -869,8 +905,9 @@
       const y2 = y * cosX - z1 * sinX;
       const z2 = z1 * cosX + y * sinX;
 
-      const fov = 520;
-      const viewerDist = 440;
+      const isMobileCanvas = width < 440;
+      const fov = isMobileCanvas ? 390 : 520;
+      const viewerDist = isMobileCanvas ? 510 : 440;
       const scale = fov / Math.max(60, viewerDist + z2);
       return {
         px: width / 2 + x1 * scale,
